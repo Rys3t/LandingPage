@@ -2,7 +2,7 @@
   <a :href="website" :target="external ? '_blank' : undefined" rel="noopener noreferrer" class="social-card"
     :aria-label="external ? title + ' (opens in a new tab)' : title">
     <div class="card-content">
-      <img :src="imageUrl" :class="{ 'rounded-icon': roundedIcon }" alt="" />
+      <img :src="imageUrl" :class="{ 'glass-icon': glassBackground, 'white-background': whiteBackground }" alt="" />
       <p>{{ title }}</p>
     </div>
   </a>
@@ -10,7 +10,8 @@
 <script setup>
 defineProps({
   external: { type: Boolean, default: true },
-  roundedIcon: { type: Boolean, default: false },
+  glassBackground: { type: Boolean, default: false },
+  whiteBackground: { type: Boolean, default: false },
   title: { type: String, required: true },
   imageUrl: { type: String, required: true },
   website: { type: String, required: true },
@@ -43,11 +44,34 @@ img {
   display: block;
   max-height: 48px;
   max-width: 48px;
+  border-radius: 12px;
   object-fit: contain;
+  opacity: 0.86;
+  filter:
+    saturate(1.18)
+    contrast(0.9)
+    brightness(1.06)
+    drop-shadow(0 7px 12px rgba(0, 0, 0, 0.2));
+  transition:
+    opacity 180ms ease,
+    filter 180ms ease,
+    transform 180ms ease;
 }
 
-.rounded-icon {
-  border-radius: 20%;
+.glass-icon {
+  border: 1px solid rgba(var(--contrast-rgb), 0.16);
+  background:
+    radial-gradient(circle at 28% 18%, rgba(var(--contrast-rgb), 0.18), transparent 48%),
+    rgba(var(--contrast-rgb), 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--contrast-rgb), 0.12),
+    0 7px 12px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+.white-background {
+  background: #ffffff;
 }
 
 p {
@@ -65,8 +89,20 @@ p {
   color: var(--bg);
 }
 
+.social-card:hover img,
+.social-card:focus-visible img {
+  opacity: 0.94;
+  filter:
+    saturate(1.28)
+    contrast(0.94)
+    brightness(1.1)
+    drop-shadow(0 9px 16px rgba(0, 0, 0, 0.24));
+  transform: translateY(-1px) scale(1.03);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .social-card {
+  .social-card,
+  img {
     transition: none;
   }
 }
