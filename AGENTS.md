@@ -142,8 +142,8 @@ server fails closed when it cannot refresh its expired allowlist.
   footer, and one-column / >=1024px two-column layout. It uses the portfolio's
   shared dark palette and typography; component styles stay scoped. About and
   gallery content share the same persistent Header and Sidebar in `App.vue`.
-  The Header is hidden on About, with its layout height offset set to zero;
-  returning to the gallery restores the Header.
+  The sticky Header is visible on both pages and shares the same height offset
+  with the Sidebar and main layout.
   The header link and Photography card switch views without reloading, preserving
   collection/series/tag filters in the URL. Sidebar filter actions return to the
   gallery; browser back/forward restores the view and filters. All HTML entries

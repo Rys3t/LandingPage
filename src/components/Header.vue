@@ -108,18 +108,16 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
   align-items: center;
   gap: 16px;
   padding: 0 20px;
-  background: var(--bg);
-  border-bottom: 1px solid transparent;
-  transition: background 0.3s ease, border-color 0.3s ease,
-    backdrop-filter 0.3s ease;
+  background: var(--panel);
+  border-bottom: var(--panel-divider);
+  transition: background 0.3s ease, backdrop-filter 0.3s ease;
 }
 
-/* 往下捲後的 liquid glass:半透明 + 背景模糊增飽和 + 髮絲底線 */
+/* 捲動時以半透明背景模糊下方內容。 */
 .header.glass {
-  background: rgba(var(--surface-rgb), 0.55);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
-  border-bottom-color: rgba(var(--contrast-rgb), 0.06);
 }
 
 .toggle {

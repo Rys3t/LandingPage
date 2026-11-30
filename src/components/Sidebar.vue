@@ -161,7 +161,7 @@ const filteredTags = computed(() =>
 .sidebar {
   width: var(--sidebar-w);
   padding: 16px 18px;
-  border-right: 1px solid var(--line);
+  border-right: var(--panel-divider);
   background: var(--panel);
   display: flex;
   flex-direction: column;
@@ -415,8 +415,6 @@ const filteredTags = computed(() =>
 @media (max-width: 860px) {
   .sidebar {
     width: min(86vw, 320px);
-    border-right: 1px solid var(--line);
-    border-bottom: none;
     padding: 16px;
   }
 }

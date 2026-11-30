@@ -8,6 +8,15 @@
 - 支援淺色／深色主題，以及繁體中文、英文和日文介面。
 - 可分享篩選後的作品網址。
 
+## 首頁 Bio
+
+在 [`src/data/bio.js`](src/data/bio.js) 調整以下設定，重新建置後生效。
+
+- `bioPhrases` 管理繁體中文、英文和日文的文案與輪播順序。單則文案內可用 `\n` 換行。
+- `bioMessages` 管理各語言固定顯示的問候、句子前後文字與結尾邀請。
+- `bioTypography` 管理字級、字重、行高、字距與顏色。
+- `bioAnimation` 可切換 `slide`（滑入淡入）、`fade`（純淡入淡出）或 `none`（無轉場），也可調整輪播和轉場時間。將 `intervalMs` 設為 `0` 可固定顯示第一則。
+
 ## Umami Cloud
 
 1. 在 [Umami Cloud](https://cloud.umami.is/) 的 **Websites** 新增正式網站，從追蹤碼複製 `data-website-id`。

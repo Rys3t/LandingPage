@@ -6,9 +6,8 @@
 <style scoped>
 .page-footer {
   width: 100%;
-  margin-top: 32px;
-  padding: 24px 0;
-  text-align: center;
+  padding: 18px 0 8px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
 }
 p {

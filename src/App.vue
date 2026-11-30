@@ -350,7 +350,6 @@ onUnmounted(() => {
 
 <template>
   <Header
-    v-show="currentPage !== 'about'"
     :sidebar-open="sidebarOpen"
     :locale="locale"
     :about-active="currentPage === 'about'"
@@ -360,7 +359,7 @@ onUnmounted(() => {
     @show-about="navigatePage('about')"
   />
 
-  <div class="layout" :class="{ 'is-about': currentPage === 'about' }">
+  <div class="layout">
     <Transition
       name="sidebar"
       @before-enter="pauseMasonryLayout"
@@ -453,10 +452,6 @@ onUnmounted(() => {
 .layout {
   display: flex;
   min-height: calc(100vh - var(--header-h));
-}
-
-.layout.is-about {
-  --header-h: 0px;
 }
 
 .sidebar {

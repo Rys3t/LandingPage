@@ -172,7 +172,7 @@ function revealDelay(i) {
             :width="item.width"
             :height="item.height"
             :alt="item.title || ''"
-            :style="{ transitionDelay: `${revealDelay(i)}, 0s` }"
+            :style="{ transitionDelay: revealDelay(i) }"
             loading="lazy"
             decoding="async"
             draggable="false"
@@ -230,12 +230,22 @@ function revealDelay(i) {
 }
 
 .cell-btn {
+  --thumbnail-glow:
+    0 0 0 2px rgba(var(--accent-rgb), 0.82),
+    0 0 9px 1px rgba(var(--accent-rgb), 0.38),
+    0 0 20px 2px rgba(var(--accent-rgb), 0.22);
+
   position: relative;
   display: block;
   width: 100%;
   overflow: hidden;
   border-radius: 4px; /* 縮圖小圓角 */
   background: var(--panel); /* 載入中的佔位底色 */
+  transition: box-shadow 180ms ease;
+}
+
+.cell-btn:focus-visible {
+  box-shadow: var(--thumbnail-glow);
 }
 
 .thumbnail-loading,
@@ -255,11 +265,22 @@ function revealDelay(i) {
 /* zoomer:承載 hover 放大;transition 參考 kvn 元件的 .zoomer 曲線 */
 .zoomer {
   display: block;
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.cell-btn:hover .zoomer {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .cell-btn:hover {
+    box-shadow: var(--thumbnail-glow);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .zoomer {
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cell-btn:hover .zoomer {
+    transform: scale(1.05);
+  }
 }
 
 .cell img {
@@ -271,15 +292,11 @@ function revealDelay(i) {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
   opacity: 0; /* 預設透明,載入後淡入 */
-  transition: opacity 0.5s ease, filter 0.2s ease;
+  transition: opacity 0.5s ease;
 }
 
 .cell img.is-loaded {
   opacity: 1;
-}
-
-.cell-btn:hover img {
-  filter: brightness(0.88);
 }
 
 .cap {
@@ -292,14 +309,7 @@ function revealDelay(i) {
   gap: 5px;
   padding: 24px 12px 10px;
   background: linear-gradient(transparent, rgba(10, 11, 13, 0.82));
-  opacity: 1;
-  transition: opacity 0.2s ease;
   text-align: left;
-}
-
-.cell-btn:hover .cap,
-.cell-btn:focus-visible .cap {
-  opacity: 1;
 }
 
 .desktop-card-heading {
@@ -380,7 +390,6 @@ function revealDelay(i) {
   .cap {
     align-items: flex-end;
     padding: 28px 8px 7px;
-    opacity: 1;
     pointer-events: none;
   }
 

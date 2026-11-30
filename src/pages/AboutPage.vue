@@ -1,27 +1,35 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import LoadingIndicator from "../components/LoadingIndicator.vue";
 import LandingProfile from "../components/landing/LandingProfile.vue";
 import SocialCard from "../components/landing/SocialCard.vue";
 import LandingFooter from "../components/landing/LandingFooter.vue";
 import { socialCards } from "../data/socials";
 
-defineProps({
+const props = defineProps({
   galleryHref: { type: String, default: "/gallery/" },
   locale: { type: String, default: "zh" },
 });
+const [photographyCard, ...externalCards] = socialCards;
+const labels = {
+  zh: { gallery: "人像、活動與街拍作品", socials: "社群連結" },
+  en: { gallery: "Portraits, events and street photography", socials: "Social links" },
+  ja: { gallery: "ポートレート、イベント、ストリート写真", socials: "SNSリンク" },
+};
+const copy = computed(() => labels[props.locale] ?? labels.zh);
 const emit = defineEmits(["show-gallery"]);
 const content = ref(null);
 const resourcesLoading = ref(true);
 onMounted(async () => {
   // decode() also settles for cached images and rejects on failures, so a broken
   // icon cannot leave the page covered by a permanent loader.
-  await Promise.allSettled([...content.value.querySelectorAll("img")].map((img) => img.decode()));
+  const images = content.value.querySelectorAll('img:not([loading="lazy"])');
+  await Promise.allSettled(Array.from(images, (img) => img.decode()));
   resourcesLoading.value = false;
 });
 
-function openCard(event, card) {
-  if (card.external !== false || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+function openGallery(event) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   emit("show-gallery");
 }
@@ -31,11 +39,19 @@ function openCard(event, card) {
   <section class="landing-page" aria-labelledby="profile-title" :aria-busy="resourcesLoading">
     <LoadingIndicator v-if="resourcesLoading" class="resources-loading" :locale="locale" />
     <div ref="content" class="page-content" :class="{ 'is-loading': resourcesLoading }" :inert="resourcesLoading">
-      <LandingProfile />
-      <div class="social-grid">
-        <SocialCard v-for="card in socialCards" :key="card.title" v-bind="card"
-          :website="card.external === false ? galleryHref : card.website" @click="openCard($event, card)" />
-      </div>
+      <LandingProfile :locale="locale" />
+      <SocialCard
+        v-bind="photographyCard"
+        :website="galleryHref"
+        :description="copy.gallery"
+        @click="openGallery"
+      />
+      <nav class="social-links" aria-labelledby="social-links-title">
+        <h2 id="social-links-title">{{ copy.socials }}</h2>
+        <div class="social-grid">
+          <SocialCard v-for="card in externalCards" :key="card.title" v-bind="card" />
+        </div>
+      </nav>
       <LandingFooter />
     </div>
   </section>
@@ -45,7 +61,6 @@ function openCard(event, card) {
 .landing-page {
   position: relative;
   min-height: calc(100vh - var(--header-h));
-  color-scheme: dark;
 }
 
 .landing-page ::selection {
@@ -64,25 +79,26 @@ function openCard(event, card) {
 .page-content {
   position: relative;
   margin: 0 auto;
-  display: flex;
+  display: grid;
+  align-content: start;
+  gap: clamp(24px, 4vw, 42px);
   min-height: calc(100vh - var(--header-h));
   width: 100%;
-  max-width: 768px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 16px;
+  max-width: 1088px;
+  padding: clamp(16px, 3vw, 32px) clamp(18px, 4vw, 48px) 24px;
+}
+
+.social-links h2 {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .social-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  gap: 12px;
-  padding: 12px;
-  margin-bottom: 16px;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  gap: 10px;
 }
 
 @media (min-width: 1024px) {
