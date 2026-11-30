@@ -1,0 +1,26 @@
+/* Available before the application bundle has downloaded. */
+.boot-loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #faf9f6;
+  color: #62615e;
+  font: 13px system-ui, sans-serif;
+}
+.boot-loading::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  border: 2px solid #bd2b2033;
+  border-top-color: #bd2b20;
+  border-radius: 50%;
+  animation: boot-spin 0.8s linear infinite;
+}
+[data-theme="dark"] .boot-loading { background: #121417; color: #8b8f94; }
+[data-theme="dark"] .boot-loading::before { border-color: #d7b36b33; border-top-color: #d7b36b; }
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .boot-loading::before { animation: none; } }

@@ -2,10 +2,13 @@
 // 全螢幕燈箱(大圖檢視):由 App.vue 以 v-if 控制開關,顯示目前點選的照片
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { watermarkedUrl } from "../lib/cld";
+import LoadingIndicator from "./LoadingIndicator.vue";
+import { loadingCopy } from "../lib/loading-copy";
 
 const props = defineProps({
   items: { type: Array, required: true }, // 目前篩選後的照片清單
   index: { type: Number, required: true }, // 要顯示哪一張(清單索引)
+  locale: { type: String, default: "zh" },
 });
 
 // 篩選事件由 App.vue 寫回網址並關閉燈箱。
@@ -127,12 +130,16 @@ function onPointerEnd(e) {
 }
 // 目前顯示的那張
 const item = computed(() => props.items[props.index]);
+const imageUrl = computed(() => watermarkedUrl(item.value));
+const copy = computed(() => loadingCopy[props.locale] ?? loadingCopy.zh);
 const imageLoading = ref(true);
+const imageError = ref(false);
 
 watch(
-  () => item.value?.publicId,
+  imageUrl,
   () => {
     imageLoading.value = true;
+    imageError.value = false;
     resetZoom();
   }
 );
@@ -314,9 +321,18 @@ function onKey(e) {
 }
 
 // 切換照片時大圖淡入(class 非 Vue 綁定,不會被 patch 清掉)
-function reveal(e) {
-  if (e.target.dataset.publicId !== item.value?.publicId) return;
-  e.target.classList.add("is-loaded");
+async function reveal(e) {
+  const img = e.target;
+  try { await img.decode(); } catch { /* The load event already confirms usable pixels. */ }
+  if (img !== activeImage.value || img.getAttribute("src") !== imageUrl.value) return;
+  img.classList.add("is-loaded");
+  imageError.value = false;
+  imageLoading.value = false;
+}
+
+function imageFailed(e) {
+  if (e.target !== activeImage.value || e.target.getAttribute("src") !== imageUrl.value) return;
+  imageError.value = true;
   imageLoading.value = false;
 }
 
@@ -407,6 +423,7 @@ onUnmounted(() => {
       <div
         ref="frame"
         class="frame"
+        :aria-busy="imageLoading"
         :class="{ 'is-zoomed': zoomScale > MIN_ZOOM, 'is-panning': isPanning }"
         @contextmenu.prevent
         @wheel.prevent="onWheel"
@@ -417,30 +434,27 @@ onUnmounted(() => {
         @pointercancel="onPointerEnd"
       >
         <Transition name="loader-fade">
-          <div
+          <LoadingIndicator
             v-if="imageLoading"
             class="image-loader"
-            role="status"
-            aria-live="polite"
-          >
-            <span class="loader-ring" aria-hidden="true" />
-            <span class="loader-label">Loading</span>
-          </div>
+            :label="copy.image"
+          />
         </Transition>
+        <div v-if="imageError" class="image-loader image-error" role="status">{{ copy.error }}</div>
         <div class="zoom-surface" :style="zoomStyle">
-        <!-- key 綁 publicId:換張時換成新 <img>,配合 CSS 讓大圖淡入 -->
+        <!-- URL 包含圖片版本；換張或版本更新時重建 <img> 並重新載入。 -->
         <img
           ref="activeImage"
-          :key="item.publicId"
+          :key="imageUrl"
           class="lightbox-image"
-          :src="watermarkedUrl(item)"
+          :src="imageUrl"
           :width="item.width"
           :height="item.height"
           :data-public-id="item.publicId"
           :alt="item.title || ''"
           draggable="false"
           @load="reveal"
-          @error="reveal"
+          @error="imageFailed"
         />
         </div>
       </div>
@@ -576,20 +590,10 @@ onUnmounted(() => {
   pointer-events: none;
 }
 
-.loader-ring {
-  width: 34px;
-  height: 34px;
-  border: 2px solid rgba(var(--accent-rgb), 0.18);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: loader-spin 0.8s linear infinite;
-}
-
-.loader-label {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+.image-error {
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -599,19 +603,6 @@ onUnmounted(() => {
 
 .loader-fade-leave-to {
   opacity: 0;
-}
-
-@keyframes loader-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loader-ring {
-    animation: none;
-    border-color: rgba(var(--accent-rgb), 0.45);
-  }
 }
 
 /* 底部資訊列:左側標題/說明,右側張數索引 */

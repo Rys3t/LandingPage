@@ -1,11 +1,19 @@
 <script setup>
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, defineAsyncComponent, h, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import Header from "./components/Header.vue";
 import Sidebar from "./components/Sidebar.vue";
 import MasonryGallery from "./components/MasonryGallery.vue";
 import Lightbox from "./components/Lightbox.vue";
+import LoadingIndicator from "./components/LoadingIndicator.vue";
+import { loadingCopy } from "./lib/loading-copy";
 
-const AboutPage = defineAsyncComponent(() => import("./pages/AboutPage.vue"));
+const AboutPage = defineAsyncComponent({
+  loader: () => import("./pages/AboutPage.vue"),
+  loadingComponent: () => h(LoadingIndicator, { class: "page-loading", locale: locale.value }),
+  errorComponent: () => h("p", { class: "gallery-status", role: "alert" }, loadingCopy[locale.value].pageError),
+  delay: 0,
+  timeout: 25_000,
+});
 const ROUTES = Object.freeze({
   about: "/",
   gallery: "/gallery/",
@@ -396,6 +404,7 @@ onUnmounted(() => {
     >
       <AboutPage
         v-if="currentPage === 'about'"
+        :locale="locale"
         :gallery-href="galleryHref"
         @show-gallery="navigatePage('gallery')"
       />
@@ -404,7 +413,17 @@ onUnmounted(() => {
           <p>{{ gallery ? galleryCopy.stale : galleryCopy.error }}</p>
           <button type="button" :disabled="refreshing" @click="refreshGallery({ force: true })">{{ galleryCopy.retry }}</button>
         </div>
-        <p v-else-if="!gallery" class="gallery-status" role="status" aria-live="polite">{{ galleryCopy.loading }}</p>
+        <LoadingIndicator
+          v-if="!gallery && (!galleryError || refreshing)"
+          class="page-loading"
+          :label="galleryCopy.loading"
+        />
+        <LoadingIndicator
+          v-else-if="gallery && refreshing"
+          class="refresh-loading"
+          :label="loadingCopy[locale].refreshing"
+          compact
+        />
         <MasonryGallery
           v-if="gallery"
           :items="filtered"
@@ -420,6 +439,7 @@ onUnmounted(() => {
         v-if="lightboxIndex >= 0"
         :items="filtered"
         :index="lightboxIndex"
+        :locale="locale"
         @close="lightboxIndex = -1"
         @navigate="(i) => (lightboxIndex = i)"
         @select-series="showSeriesFromPreview"
@@ -449,8 +469,25 @@ onUnmounted(() => {
 }
 
 .content {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+
+.page-loading {
+  min-height: 50vh;
+}
+
+.refresh-loading {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  pointer-events: none;
 }
 
 .content.is-layout-paused {

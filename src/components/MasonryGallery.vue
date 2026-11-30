@@ -2,6 +2,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { cldUrl, cldSrcset } from "../lib/cld";
 import MobileCardMeta from "./MobileCardMeta.vue";
+import LoadingIndicator from "./LoadingIndicator.vue";
+import { loadingCopy } from "../lib/loading-copy";
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -30,10 +32,13 @@ const emit = defineEmits(["open"]);
 // 篩選(series/tag)一改變,props.items 就換新陣列;bump 這個 key 讓所有 cell 重新掛載,
 // 連留存的圖片也重跑一次依序淡入,切換 tag 也有過場動畫
 const revealKey = ref(0);
+const imageStates = ref({});
+const imageCopy = computed(() => loadingCopy[props.locale] ?? loadingCopy.zh);
 watch(
   () => props.items,
   async () => {
     revealKey.value++;
+    imageStates.value = {};
     await nextTick();
     requestLayout();
     if (resizeObserver && grid.value && !props.layoutPaused) {
@@ -124,9 +129,15 @@ onUnmounted(() => {
   window.removeEventListener("resize", requestLayout);
 });
 
-// 圖片載入後淡入;class 非 Vue 綁定,patch 不會清掉,keyed 新元素則是乾淨狀態
-function reveal(e) {
-  e.target.classList.add("is-loaded");
+// 解碼後才淡入；篩選切換後忽略上一批圖片的完成事件。
+async function reveal(e, index, generation) {
+  const img = e.target;
+  try { await img.decode(); } catch { /* The load event already confirms usable pixels. */ }
+  if (generation !== revealKey.value || !img.isConnected) return;
+  imageStates.value[index] = "loaded";
+}
+function imageFailed(index, generation) {
+  if (generation === revealKey.value) imageStates.value[index] = "error";
 }
 // 依 index 錯開淡入(前幾張依序,之後共用上限延遲,避免下方 lazy 圖等太久)
 function revealDelay(i) {
@@ -148,10 +159,13 @@ function revealDelay(i) {
       class="cell"
       :style="cellStyle(item)"
     >
-      <button class="cell-btn" @click="emit('open', i)" :aria-label="item.title || item.publicId">
+      <button class="cell-btn" @click="emit('open', i)" :aria-label="item.title || item.publicId"
+        :aria-busy="!imageStates[i]">
         <!-- zoomer:hover 時放大內層圖片,溢出由 .cell-btn 的圓角裁切 -->
         <div class="zoomer" @contextmenu.prevent>
           <img
+            :class="{ 'is-loaded': imageStates[i] === 'loaded' }"
+            :data-generation="revealKey"
             :src="cldUrl(item, 600, 'eco')"
             :srcset="cldSrcset(item, undefined, 'eco')"
             sizes="(max-width: 800px) 50vw, (max-width: 1100px) 30vw, 22vw"
@@ -162,11 +176,13 @@ function revealDelay(i) {
             loading="lazy"
             decoding="async"
             draggable="false"
-            @load="reveal"
-            @error="reveal"
+            @load="reveal($event, i, Number($event.target.dataset.generation))"
+            @error="imageFailed(i, Number($event.target.dataset.generation))"
           />
         </div>
-        <figcaption v-if="item.title || item.series || item.tags?.length" class="cap">
+        <LoadingIndicator v-if="!imageStates[i]" class="thumbnail-loading" :label="imageCopy.image" />
+        <span v-else-if="imageStates[i] === 'error'" class="thumbnail-error">{{ imageCopy.error }}</span>
+        <figcaption v-if="imageStates[i] === 'loaded' && (item.title || item.series || item.tags?.length)" class="cap">
           <span class="desktop-card-heading desktop-card-meta">
             <span v-if="item.title" class="cap-title">{{ item.title }}</span>
             <span v-if="item.series" class="cap-series">{{ item.series }}</span>
@@ -220,6 +236,20 @@ function revealDelay(i) {
   overflow: hidden;
   border-radius: 4px; /* 縮圖小圓角 */
   background: var(--panel); /* 載入中的佔位底色 */
+}
+
+.thumbnail-loading,
+.thumbnail-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
 }
 
 /* zoomer:承載 hover 放大;transition 參考 kvn 元件的 .zoomer 曲線 */

@@ -122,6 +122,15 @@ server fails closed when it cannot refresh its expired allowlist.
 
 ## UI and responsiveness
 
+- Loading feedback follows actual requests and image decoding: both HTML entries
+  show a bootstrap spinner before Vue mounts; the async About page and its image
+  resources show a page loader. Catalogue requests, retries and background refreshes
+  use `LoadingIndicator.vue`; refreshes keep existing works visible. Thumbnails and
+  Lightbox show per-image loaders, stop on success or error, and display localized
+  image errors. Lightbox loading resets for both photo and image-version changes.
+  Keep the indicators theme-aware and respect reduced-motion preferences; lazy
+  thumbnails must not block the entire gallery while waiting below the viewport.
+
 - The header theme toggle preserves the shared layout and defaults to light. Light
   mode uses Swiss-inspired paper/ink/red tokens in `src/style.css`. The selection
   persists as `portfolio-theme`; `public/theme.js` restores it before first paint
