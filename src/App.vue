@@ -19,7 +19,9 @@ const ROUTES = Object.freeze({
   gallery: "/gallery/",
 });
 const currentPage = ref("about");
+const overview = ref(false);
 watch(currentPage, (page) => {
+  overview.value = false;
   document.title = page === "about" ? "About Rys3t_ — Photography" : "Rys3t_ — Photography";
 }, { immediate: true });
 
@@ -354,7 +356,10 @@ onUnmounted(() => {
     :locale="locale"
     :about-active="currentPage === 'about'"
     :about-href="aboutHref"
+    :show-overview="currentPage === 'gallery'"
+    :overview-active="overview"
     @toggle="toggleSidebar"
+    @toggle-overview="overview = !overview"
     @change-locale="changeLocale"
     @show-about="navigatePage('about')"
   />
@@ -428,6 +433,7 @@ onUnmounted(() => {
           :items="filtered"
           :locale="locale"
           :layout-paused="masonryLayoutPaused"
+          :overview="overview"
           @open="(i) => (lightboxIndex = i)"
         />
       </template>

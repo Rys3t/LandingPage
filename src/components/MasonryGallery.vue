@@ -9,6 +9,7 @@ const props = defineProps({
   items: { type: Array, required: true },
   layoutPaused: { type: Boolean, default: false },
   locale: { type: String, default: "zh" },
+  overview: { type: Boolean, default: false },
 });
 
 const translations = {
@@ -51,6 +52,10 @@ watch(
 // 以容器寬度計算 grid row span，維持「左至右、再往下」的 DOM 排序。
 // 首次量測完成前不顯示 cells，避免預設短 row 讓圖片暫時互相重疊。
 const grid = ref(null);
+const overviewWidths = [160, 320, 600, 900];
+const thumbnailSizes = computed(() => props.overview
+  ? "(max-width: 800px) 25vw, (max-width: 1100px) 20vw, 15vw"
+  : "(max-width: 800px) 50vw, (max-width: 1100px) 30vw, 22vw");
 const columnWidth = ref(0);
 const rowUnit = ref(8);
 const rowGap = ref(18);
@@ -84,6 +89,8 @@ function requestLayout() {
   if (props.layoutPaused) return;
   measureLayout();
 }
+
+watch(() => props.overview, measureLayout, { flush: "post" });
 
 watch(
   () => props.layoutPaused,
@@ -150,7 +157,7 @@ function revealDelay(i) {
     v-if="items.length"
     ref="grid"
     class="masonry"
-    :class="{ 'is-ready': layoutReady }"
+    :class="{ 'is-ready': layoutReady, 'is-overview': overview }"
     :style="{ width: frozenWidth }"
   >
     <figure
@@ -167,8 +174,8 @@ function revealDelay(i) {
             :class="{ 'is-loaded': imageStates[i] === 'loaded' }"
             :data-generation="revealKey"
             :src="cldUrl(item, 600, 'eco')"
-            :srcset="cldSrcset(item, undefined, 'eco')"
-            sizes="(max-width: 800px) 50vw, (max-width: 1100px) 30vw, 22vw"
+            :srcset="cldSrcset(item, overview ? overviewWidths : undefined, 'eco')"
+            :sizes="thumbnailSizes"
             :width="item.width"
             :height="item.height"
             :alt="item.title || ''"
@@ -182,7 +189,7 @@ function revealDelay(i) {
         </div>
         <LoadingIndicator v-if="!imageStates[i]" class="thumbnail-loading" :label="imageCopy.image" />
         <span v-else-if="imageStates[i] === 'error'" class="thumbnail-error">{{ imageCopy.error }}</span>
-        <figcaption v-if="imageStates[i] === 'loaded' && (item.title || item.series || item.tags?.length)" class="cap">
+        <figcaption v-if="!overview && imageStates[i] === 'loaded' && (item.title || item.series || item.tags?.length)" class="cap">
           <span class="desktop-card-heading desktop-card-meta">
             <span v-if="item.title" class="cap-title">{{ item.title }}</span>
             <span v-if="item.series" class="cap-series">{{ item.series }}</span>
@@ -218,6 +225,13 @@ function revealDelay(i) {
   column-gap: 18px;
   row-gap: 18px;
   padding: 32px;
+}
+
+.masonry.is-overview {
+  --column-count: 7;
+
+  grid-auto-rows: 4px;
+  gap: 8px;
 }
 
 .cell {
@@ -376,6 +390,10 @@ function revealDelay(i) {
   .masonry {
     --column-count: 3;
   }
+
+  .masonry.is-overview {
+    --column-count: 5;
+  }
 }
 
 @media (max-width: 860px) {
@@ -385,6 +403,10 @@ function revealDelay(i) {
     padding: 20px;
     column-gap: 14px;
     row-gap: 14px;
+  }
+
+  .masonry.is-overview {
+    gap: 6px;
   }
 
   .cap {
@@ -401,6 +423,10 @@ function revealDelay(i) {
 @media (max-width: 800px) {
   .masonry {
     --column-count: 2;
+  }
+
+  .masonry.is-overview {
+    --column-count: 4;
   }
 }
 </style>

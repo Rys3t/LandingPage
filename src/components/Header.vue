@@ -7,9 +7,11 @@ const props = defineProps({
   locale: { type: String, default: "zh" },
   aboutActive: { type: Boolean, default: false },
   aboutHref: { type: String, default: "/" },
+  showOverview: { type: Boolean, default: false },
+  overviewActive: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(["toggle", "change-locale", "show-about"]);
+const emit = defineEmits(["toggle", "toggle-overview", "change-locale", "show-about"]);
 
 function openAbout(event) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -23,11 +25,12 @@ const languages = [
   { code: "zh", label: "中文", short: "中" },
 ];
 
-const headerCopy = computed(() => ({
-  en: { menu: "Toggle sidebar", language: "Language", about: "About" },
-  ja: { menu: "サイドバーを開閉", language: "言語", about: "紹介" },
-  zh: { menu: "開合側邊欄", language: "語言", about: "關於" },
-}[props.locale] ?? { menu: "Toggle sidebar", language: "Language", about: "About" }));
+const translations = {
+  en: { menu: "Toggle sidebar", language: "Language", about: "About", overview: "Overview" },
+  ja: { menu: "サイドバーを開閉", language: "言語", about: "紹介", overview: "一覧表示" },
+  zh: { menu: "開合側邊欄", language: "語言", about: "關於", overview: "總覽" },
+};
+const headerCopy = computed(() => translations[props.locale] ?? translations.en);
 
 const theme = ref(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 const themeLabel = computed(() => ({
@@ -49,7 +52,7 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
 </script>
 
 <template>
-  <header class="header" :class="{ glass: scrolled }">
+  <header class="header" :class="{ glass: scrolled, 'has-overview': showOverview }">
     <button class="toggle" aria-controls="sidebar" :aria-expanded="sidebarOpen" :aria-label="headerCopy.menu"
       @click="emit('toggle')">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
@@ -57,7 +60,7 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
       </svg>
     </button>
 
-    <div class="brand">
+    <div v-if="!aboutActive" class="brand">
       <h1>
         <img class="brand-logo" :src="logoUrl" alt="Rys3t_" />
       </h1>
@@ -66,6 +69,22 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
 
     <a class="about-link" :class="{ active: aboutActive }" :href="aboutHref"
       :aria-current="aboutActive ? 'page' : undefined" @click="openAbout">{{ headerCopy.about }}</a>
+
+    <button
+      v-if="showOverview"
+      class="overview-toggle"
+      type="button"
+      :aria-label="headerCopy.overview"
+      :aria-pressed="overviewActive"
+      :title="headerCopy.overview"
+      @click="emit('toggle-overview')"
+    >
+      <span class="overview-label">{{ headerCopy.overview }}</span>
+      <svg class="overview-icon" width="16" height="16" viewBox="0 0 16 16"
+        fill="currentColor" aria-hidden="true">
+        <path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" />
+      </svg>
+    </button>
 
     <button class="theme-toggle" type="button" :aria-label="themeLabel" :title="themeLabel"
       @click="toggleTheme">
@@ -192,6 +211,31 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
   color: var(--accent);
 }
 
+.overview-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 36px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.overview-toggle:hover,
+.overview-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.overview-toggle[aria-pressed="true"] {
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
+.overview-icon {
+  display: none;
+}
+
 .language-switcher {
   display: flex;
   align-items: center;
@@ -254,6 +298,32 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
 
   .language-short {
     display: inline;
+  }
+}
+
+@media (max-width: 420px) {
+  .header.has-overview {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+
+  .has-overview .brand-logo {
+    width: 64px;
+  }
+
+  .has-overview .language-option {
+    min-width: 24px;
+    padding-inline: 5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .overview-label {
+    display: none;
+  }
+
+  .overview-icon {
+    display: block;
   }
 }
 </style>
