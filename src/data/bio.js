@@ -1,14 +1,14 @@
 // 各語言會依清單順序輪播。可用 \n 在同一則文字內換行。
 export const bioPhrases = {
-  zh: ["個寫程式的", "個愛拍照的人", "個喜歡聽歌的人", "個喜歡打遊戲的人", "個愛看書的人", "個愛找好吃的人"],
-  en: ["a coder", "into photography", "a music lover", "a casual gamer", "a bookworm", "a foodie"],
-  ja: ["コードを書いてます", "写真を撮るのが好きです", "音楽が好きです", "ゲームも好きです", "本を読むのが好きです", "おいしいものが好きです"],
+  zh: ["寫程式的一位碼農", "按快門的人", "碰草的人", "打遊戲的人", "看書的人", "找好吃的人"],
+  en: ["writing code", "taking photos", "touching grass", "playing video games", "reading books", "finding good food"],
+  ja: ["コードを書く", "シャッターを切る", "外に出て草に触れる", "ゲームをする", "本を読む", "おいしいものを探す"],
 };
 
 export const bioMessages = {
-  zh: { greeting: "您好，", beforePhrase: "我是", afterPhrase: "。", invitation: "隨意逛逛，慢慢看就好。" },
-  en: { greeting: "Hey, thanks for stopping by!", beforePhrase: " I'm ", afterPhrase: ".", invitation: "Take your time and have a look around." },
-  ja: { greeting: "来てくれてありがとう！", beforePhrase: "", afterPhrase: "。", invitation: "よかったら、ゆっくり見ていってね。" },
+  zh: { greeting: "您好，", beforePhrase: "我是個喜歡", afterPhrase: "。", invitation: "歡迎隨意逛逛" },
+  en: { greeting: "Hi!", beforePhrase: " I like ", afterPhrase: ".", invitation: "Feel free to look around." },
+  ja: { greeting: "こんにちは。", beforePhrase: "", afterPhrase: "のが好きです。", invitation: "気軽に見ていってください。" },
 };
 
 export const bioTypography = {

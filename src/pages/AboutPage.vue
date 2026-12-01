@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from "vue";
 import LoadingIndicator from "../components/LoadingIndicator.vue";
 import LandingProfile from "../components/landing/LandingProfile.vue";
 import SocialCard from "../components/landing/SocialCard.vue";
-import LandingFooter from "../components/landing/LandingFooter.vue";
 import { socialCards } from "../data/socials";
 
 const props = defineProps({
@@ -52,7 +51,6 @@ function openGallery(event) {
           <SocialCard v-for="card in externalCards" :key="card.title" v-bind="card" />
         </div>
       </nav>
-      <LandingFooter />
     </div>
   </section>
 </template>

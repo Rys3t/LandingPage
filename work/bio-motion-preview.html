@@ -1,0 +1,107 @@
+<div id="bio-motion-preview" lang="zh-Hant">
+  <div class="viz-row" role="group" aria-label="播放簡介動畫">
+    <button class="btn" type="button" data-motion="slide" aria-pressed="true">輕滑淡入</button>
+    <button class="btn" type="button" data-motion="wipe" aria-pressed="false">遮罩揭示</button>
+    <button class="btn" type="button" data-motion="blur" aria-pressed="false">柔焦交替</button>
+    <button class="btn" type="button" data-motion="type" aria-pressed="false">打字機</button>
+  </div>
+  <div class="card" aria-hidden="true"><div class="bio-sample"><span>Software Engineer</span></div></div>
+  <p class="sr-only" aria-live="polite" data-result>Software Engineer</p>
+</div>
+
+<style>
+  #bio-motion-preview {
+    display: grid;
+    gap: calc(var(--font-size-base) * .75);
+  }
+  #bio-motion-preview .bio-sample {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-block-size: calc(var(--font-size-base) * 2.5);
+    overflow: hidden;
+  }
+  #bio-motion-preview .bio-sample span {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+  #bio-motion-preview .bio-sample[data-motion="type"] {
+    font-family: ui-monospace, monospace;
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('bio-motion-preview');
+    const buttons = [...root.querySelectorAll('button[data-motion]')];
+    const sample = root.querySelector('.bio-sample');
+    const result = root.querySelector('[data-result]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const bios = ['Software Engineer', 'Hobbyist Photographer', 'Music Enthusiast', 'Gamer', 'Bookworm', 'Foodie'];
+    const effects = {
+      slide: {
+        leave: [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-8px)' }],
+        enter: [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        duration: 360,
+      },
+      wipe: {
+        leave: [{ clipPath: 'inset(0)' }, { clipPath: 'inset(0 0 0 100%)' }],
+        enter: [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
+        delay: 220,
+        duration: 380,
+      },
+      blur: {
+        leave: [{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(5px)' }],
+        enter: [{ opacity: 0, filter: 'blur(5px)' }, { opacity: 1, filter: 'blur(0)' }],
+        duration: 420,
+      },
+      type: {
+        enter: [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
+        duration: 680,
+      },
+    };
+    let index = 0;
+
+    function selectMotion(motion) {
+      const selected = buttons.find((button) => button.dataset.motion === motion) ?? buttons[0];
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
+    }
+
+    function play(motion) {
+      index = (index + 1) % bios.length;
+      const previous = sample.lastElementChild;
+      previous.getAnimations().forEach((animation) => animation.cancel());
+      const next = document.createElement('span');
+      next.textContent = bios[index];
+      sample.dataset.motion = motion;
+      sample.replaceChildren(next);
+      result.textContent = bios[index];
+
+      if (reducedMotion.matches) return;
+      const effect = effects[motion];
+      if (effect.leave) {
+        sample.prepend(previous);
+        const leave = previous.animate(effect.leave, { duration: 220, easing: 'ease-in', fill: 'forwards' });
+        leave.addEventListener('finish', () => previous.remove(), { once: true });
+      }
+      next.animate(effect.enter, {
+        duration: effect.duration,
+        delay: effect.delay ?? 0,
+        easing: motion === 'type' ? 'steps(' + bios[index].length + ', end)' : 'ease-out',
+        fill: 'backwards',
+      });
+    }
+
+    selectMotion(window.openai?.widgetState?.modelContent?.motion);
+    window.addEventListener('openai:set_globals', (event) => {
+      const motion = event.detail?.globals?.widgetState?.modelContent?.motion;
+      if (motion) selectMotion(motion);
+    });
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const motion = button.dataset.motion;
+      selectMotion(motion);
+      play(motion);
+      window.openai?.setWidgetState?.({ modelContent: { motion, style: button.textContent.trim() } })?.catch(() => {});
+    }));
+  })();
+</script>

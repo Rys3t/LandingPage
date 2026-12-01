@@ -25,6 +25,12 @@ const subtitle = computed(() => props.description || props.account);
 const linkLabel = computed(() => [props.title, subtitle.value].filter(Boolean).join(", ") + " (opens in a new tab)");
 </script>
 <style scoped>
+@property --photography-border-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0turn;
+}
+
 .social-card {
   display: flex;
   align-items: center;
@@ -43,11 +49,54 @@ const linkLabel = computed(() => [props.title, subtitle.value].filter(Boolean).j
 }
 
 .social-card.is-featured {
-  border-color: transparent;
+  --photography-gradient: conic-gradient(
+    from var(--photography-border-angle, 0turn),
+    #63d9ff,
+    #557ce9 32%,
+    #8354e8 65%,
+    #63d9ff
+  );
+  position: relative;
+  isolation: isolate;
+  border-color: #557ce9;
+  animation: photography-border-spin 3s linear infinite;
+}
+
+.social-card.is-featured::before,
+.social-card.is-featured::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.social-card.is-featured::before {
+  background: var(--photography-gradient);
+  filter: blur(10px);
+  opacity: 0.48;
+}
+
+.social-card.is-featured::after {
+  border: 2px solid transparent;
   background:
     linear-gradient(var(--panel), var(--panel)) padding-box,
-    linear-gradient(110deg, var(--accent), rgba(var(--accent-rgb), 0.4) 72%, rgba(var(--accent-rgb), 0.68)) border-box;
-  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.14);
+    var(--photography-gradient) border-box;
+}
+
+.social-card.is-featured:is(:hover, :focus-visible) {
+  animation-play-state: paused;
+}
+
+.social-card.is-featured:is(:hover, :focus-visible)::before,
+.social-card.is-featured:is(:hover, :focus-visible)::after {
+  opacity: 0;
+}
+
+@keyframes photography-border-spin {
+  to { --photography-border-angle: 1turn; }
 }
 
 .social-icon {
@@ -108,6 +157,10 @@ const linkLabel = computed(() => [props.title, subtitle.value].filter(Boolean).j
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .social-card.is-featured {
+    animation: none;
+  }
+
   .social-card,
   .social-icon {
     transition: none;
