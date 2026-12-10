@@ -350,7 +350,7 @@ const filteredTags = computed(() =>
   background: rgba(var(--accent-rgb), 0.07);
 }
 
-:root[data-theme="light"] .series-item.active {
+:root[data-theme="dark"] .series-item.active {
   color: var(--accent);
 }
 

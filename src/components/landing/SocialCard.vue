@@ -49,26 +49,20 @@ const linkLabel = computed(() => [props.title, subtitle.value].filter(Boolean).j
 }
 
 .social-card.is-featured {
-  --photography-rim-highlight: #63d9ff;
-  --photography-rim-color: #557ce9;
-  --photography-rim-shadow: #8354e8;
+  --photography-rim-cyan: #008aa1;
+  --photography-rim-blue: #2855cd;
+  --photography-rim-violet: #39067a;
   --photography-gradient: conic-gradient(
     from var(--photography-border-angle, 0turn),
-    var(--photography-rim-highlight),
-    var(--photography-rim-color) 32%,
-    var(--photography-rim-shadow) 65%,
-    var(--photography-rim-highlight)
+    var(--photography-rim-cyan),
+    var(--photography-rim-blue) 32%,
+    var(--photography-rim-violet) 65%,
+    var(--photography-rim-cyan)
   );
   position: relative;
   isolation: isolate;
-  border-color: var(--photography-rim-color);
+  border-color: var(--photography-rim-blue);
   animation: photography-border-spin 3s linear infinite;
-}
-
-:root[data-theme="light"] .social-card.is-featured {
-  --photography-rim-highlight: color-mix(in srgb, var(--accent) 55%, var(--bg));
-  --photography-rim-color: var(--accent);
-  --photography-rim-shadow: color-mix(in srgb, var(--accent) 80%, var(--bg));
 }
 
 .social-card.is-featured::before,
@@ -96,7 +90,12 @@ const linkLabel = computed(() => [props.title, subtitle.value].filter(Boolean).j
 }
 
 .social-card.is-featured:is(:hover, :focus-visible) {
+  border-color: #12354e;
   animation-play-state: paused;
+}
+
+.social-card.is-featured:focus-visible {
+  outline-color: var(--photography-rim-cyan);
 }
 
 .social-card.is-featured:is(:hover, :focus-visible)::before,

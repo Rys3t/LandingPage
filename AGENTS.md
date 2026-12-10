@@ -131,16 +131,16 @@ server fails closed when it cannot refresh its expired allowlist.
   Keep the indicators theme-aware and respect reduced-motion preferences; lazy
   thumbnails must not block the entire gallery while waiting below the viewport.
 
-- The header theme toggle preserves the shared layout and defaults to light. Light
-  mode uses a warm paper background and blue accents in `src/style.css`. The selection
-  persists as `portfolio-theme`; `public/theme.js` restores it before first paint
-  in all HTML entries. First visits and unavailable/invalid storage use light;
-  an explicit saved dark preference is preserved. It does not follow the OS theme.
+- The header theme toggle preserves the shared layout. The `light` setting uses
+  a charcoal background with brass accents, and `dark` uses warm paper with blue
+  accents. Keep the pre-app colors in `public/loading.css` aligned with `src/style.css`.
+  `public/theme.js` restores the `portfolio-theme` selection before first paint
+  in all HTML entries. First visits and unavailable or invalid storage use `light`.
   Image overlays retain white text for photo contrast.
 
 - `/` preserves the source LandingPage profile, card order, bio rotation,
   footer, and one-column / >=1024px two-column layout. It uses the portfolio's
-  shared dark palette and typography; component styles stay scoped. About and
+  shared theme palette and typography; component styles stay scoped. About and
   gallery content share the same persistent Header and Sidebar in `App.vue`.
   The sticky Header is visible on both pages and shares the same height offset
   with the Sidebar and main layout.

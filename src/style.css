@@ -29,8 +29,8 @@
   --scroll-thumb-hover: rgba(215, 179, 107, 0.82);
 }
 
-/* Light theme with a warm paper background and blue accents. */
-:root[data-theme="light"] {
+/* The dark mode setting uses the warm paper palette. */
+:root[data-theme="dark"] {
   color-scheme: light;
   --bg: #FFFCF2;
   --panel: var(--bg);
