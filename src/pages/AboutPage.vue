@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import LoadingIndicator from "../components/LoadingIndicator.vue";
 import LandingProfile from "../components/landing/LandingProfile.vue";
 import SocialCard from "../components/landing/SocialCard.vue";
@@ -19,13 +19,35 @@ const copy = computed(() => labels[props.locale] ?? labels.zh);
 const emit = defineEmits(["show-gallery"]);
 const content = ref(null);
 const resourcesLoading = ref(true);
+let cardObserver;
+
+function revealCards(container) {
+  if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  cardObserver = new IntersectionObserver((entries, observer) => {
+    const visible = entries.filter((entry) => entry.isIntersecting);
+    visible.forEach(({ target }, index) => {
+      target.style.setProperty("--reveal-delay", `${index * 45}ms`);
+      target.dataset.reveal = "shown";
+      observer.unobserve(target);
+    });
+  });
+  for (const card of container.querySelectorAll(".social-card")) {
+    card.dataset.reveal = "pending";
+    cardObserver.observe(card);
+  }
+}
+
 onMounted(async () => {
   // decode() also settles for cached images and rejects on failures, so a broken
   // icon cannot leave the page covered by a permanent loader.
   const images = content.value.querySelectorAll('img:not([loading="lazy"])');
   await Promise.allSettled(Array.from(images, (img) => img.decode()));
+  if (!content.value) return;
+  revealCards(content.value);
   resourcesLoading.value = false;
 });
+onUnmounted(() => cardObserver?.disconnect());
 
 function openGallery(event) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

@@ -49,17 +49,26 @@ const linkLabel = computed(() => [props.title, subtitle.value].filter(Boolean).j
 }
 
 .social-card.is-featured {
+  --photography-rim-highlight: #63d9ff;
+  --photography-rim-color: #557ce9;
+  --photography-rim-shadow: #8354e8;
   --photography-gradient: conic-gradient(
     from var(--photography-border-angle, 0turn),
-    #63d9ff,
-    #557ce9 32%,
-    #8354e8 65%,
-    #63d9ff
+    var(--photography-rim-highlight),
+    var(--photography-rim-color) 32%,
+    var(--photography-rim-shadow) 65%,
+    var(--photography-rim-highlight)
   );
   position: relative;
   isolation: isolate;
-  border-color: #557ce9;
+  border-color: var(--photography-rim-color);
   animation: photography-border-spin 3s linear infinite;
+}
+
+:root[data-theme="light"] .social-card.is-featured {
+  --photography-rim-highlight: color-mix(in srgb, var(--accent) 55%, var(--bg));
+  --photography-rim-color: var(--accent);
+  --photography-rim-shadow: color-mix(in srgb, var(--accent) 80%, var(--bg));
 }
 
 .social-card.is-featured::before,
@@ -154,6 +163,21 @@ const linkLabel = computed(() => [props.title, subtitle.value].filter(Boolean).j
     brightness(1.1)
     drop-shadow(0 9px 16px rgba(0, 0, 0, 0.24));
   transform: translateY(-1px) scale(1.03);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .social-card[data-reveal="pending"]:not(:focus-visible) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  .social-card[data-reveal="shown"]:not(:focus-visible) {
+    transition:
+      background-color 160ms,
+      border-color 160ms,
+      opacity 400ms ease-out var(--reveal-delay),
+      translate 440ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

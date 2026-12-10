@@ -9,6 +9,7 @@
   /* 暗房調色:深墨背景讓照片自己發光,黃銅色作為安全燈式的單一強調色 */
   --bg: #121417;
   --panel: #17191d;
+  --navigation-bg: var(--panel);
   --line: #272b30;
   --panel-divider: 1px solid var(--line);
   --text: #e9e7e2;
@@ -28,23 +29,24 @@
   --scroll-thumb-hover: rgba(215, 179, 107, 0.82);
 }
 
-/* Swiss-inspired paper, ink and restrained vermilion; geometry stays shared. */
+/* Light theme with a warm paper background and blue accents. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #faf9f6;
-  --panel: #ffffff;
+  --bg: #FFFCF2;
+  --panel: var(--bg);
+  --navigation-bg: var(--bg);
   --line: #d6d4cf;
   --text: #191919;
   --muted: #62615e;
-  --accent: #bd2b20;
-  --surface-rgb: 250, 249, 246;
+  --accent: #12354E;
+  --surface-rgb: 255, 252, 242;
   --contrast-rgb: 25, 25, 25;
-  --accent-rgb: 189, 43, 32;
+  --accent-rgb: 18, 53, 78;
   --loader-rgb: 214, 214, 214;
-  --lightbox-bg: rgba(250, 249, 246, 0.97);
+  --lightbox-bg: rgba(var(--surface-rgb), 0.97);
   --logo-filter: brightness(0);
   --scroll-thumb: rgba(98, 97, 94, 0.46);
-  --scroll-thumb-hover: rgba(189, 43, 32, 0.72);
+  --scroll-thumb-hover: rgba(var(--accent-rgb), 0.72);
 }
 
 * {

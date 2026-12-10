@@ -132,7 +132,7 @@ server fails closed when it cannot refresh its expired allowlist.
   thumbnails must not block the entire gallery while waiting below the viewport.
 
 - The header theme toggle preserves the shared layout and defaults to light. Light
-  mode uses Swiss-inspired paper/ink/red tokens in `src/style.css`. The selection
+  mode uses a warm paper background and blue accents in `src/style.css`. The selection
   persists as `portfolio-theme`; `public/theme.js` restores it before first paint
   in all HTML entries. First visits and unavailable/invalid storage use light;
   an explicit saved dark preference is preserved. It does not follow the OS theme.

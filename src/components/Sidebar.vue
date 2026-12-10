@@ -162,7 +162,7 @@ const filteredTags = computed(() =>
   width: var(--sidebar-w);
   padding: 16px 18px;
   border-right: var(--panel-divider);
-  background: var(--panel);
+  background: var(--navigation-bg);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -332,7 +332,7 @@ const filteredTags = computed(() =>
   width: 100%;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   text-align: left;
   gap: 12px;
   padding: 9px 8px;
@@ -350,6 +350,10 @@ const filteredTags = computed(() =>
   background: rgba(var(--accent-rgb), 0.07);
 }
 
+:root[data-theme="light"] .series-item.active {
+  color: var(--accent);
+}
+
 .series-name {
   min-width: 0;
   flex: 1;
@@ -359,6 +363,7 @@ const filteredTags = computed(() =>
 
 .series-count {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--muted);
   flex-shrink: 0;

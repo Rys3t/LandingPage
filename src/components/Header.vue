@@ -26,9 +26,9 @@ const languages = [
 ];
 
 const translations = {
-  en: { menu: "Toggle sidebar", language: "Language", about: "About", overview: "Overview" },
-  ja: { menu: "サイドバーを開閉", language: "言語", about: "紹介", overview: "一覧表示" },
-  zh: { menu: "開合側邊欄", language: "語言", about: "關於", overview: "總覽" },
+  en: { menu: "Toggle sidebar", language: "Language", home: "Rys3t_ home", about: "About", overview: "Overview" },
+  ja: { menu: "サイドバーを開閉", language: "言語", home: "Rys3t_ ホーム", about: "紹介", overview: "一覧表示" },
+  zh: { menu: "開合側邊欄", language: "語言", home: "Rys3t_ 首頁", about: "關於", overview: "總覽" },
 };
 const headerCopy = computed(() => translations[props.locale] ?? translations.en);
 
@@ -60,12 +60,12 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
       </svg>
     </button>
 
-    <div v-if="!aboutActive" class="brand">
-      <h1>
+    <h1 v-if="!aboutActive">
+      <a class="brand" :href="aboutHref" :aria-label="headerCopy.home" @click="openAbout">
         <img class="brand-logo" :src="logoUrl" alt="Rys3t_" />
-      </h1>
-      <p class="brand-sub">Photography</p>
-    </div>
+        <span class="brand-sub">Photography</span>
+      </a>
+    </h1>
 
     <a class="about-link" :class="{ active: aboutActive }" :href="aboutHref"
       :aria-current="aboutActive ? 'page' : undefined" @click="openAbout">{{ headerCopy.about }}</a>
@@ -127,14 +127,14 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
   align-items: center;
   gap: 16px;
   padding: 0 20px;
-  background: var(--panel);
+  background: var(--navigation-bg);
   border-bottom: var(--panel-divider);
   transition: background 0.3s ease, backdrop-filter 0.3s ease;
 }
 
 /* 捲動時以半透明背景模糊下方內容。 */
 .header.glass {
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  background: color-mix(in srgb, var(--navigation-bg) 88%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
 }
@@ -159,9 +159,10 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
 }
 
-.brand h1 {
+.header h1 {
   margin: 0;
   line-height: 0;
 }
